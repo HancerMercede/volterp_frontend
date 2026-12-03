@@ -537,6 +537,127 @@ export type Account = AccountDto;
 // The backend takes the company from the JWT: the request never carries it.
 export type AccountRequest = Omit<AccountDto, "id">;
 
+export type JournalEntryStatus = "Draft" | "Posted" | "Reversed";
+export type JournalSource = "Manual" | "Sale" | "Purchase" | "Closing";
+
+export interface JournalLineDto {
+  id: string;
+  accountId: string;
+  debit: number;
+  credit: number;
+  description: string | null;
+  costCenterId: string | null;
+}
+
+export interface JournalEntryDto {
+  id: string;
+  code: string;
+  businessDate: string;
+  description: string;
+  status: JournalEntryStatus;
+  source: JournalSource;
+  sourceId: string | null;
+  sourceCode: string | null;
+  concurrencyToken: string;
+  reversesEntryId: string | null;
+  createdAt: string;
+  createdBy: string | null;
+  lines: JournalLineDto[];
+}
+
+export interface JournalLineRequest {
+  accountId: string;
+  debit?: number;
+  credit?: number;
+  description?: string | null;
+  costCenterId?: string | null;
+}
+
+export interface CreateJournalEntryRequest {
+  description: string;
+  lines: JournalLineRequest[];
+  businessDate?: string | null;
+  status?: JournalEntryStatus;
+  source?: JournalSource;
+  sourceId?: string | null;
+  sourceCode?: string | null;
+}
+
+export interface UpdateJournalEntryRequest {
+  description: string;
+  lines: JournalLineRequest[];
+  concurrencyToken: string;
+  businessDate?: string | null;
+  status?: JournalEntryStatus;
+}
+
+export interface CostCenterDto {
+  id: string;
+  code: string;
+  name: string;
+  isActive: boolean;
+  notes: string | null;
+}
+
+export type CostCenter = CostCenterDto;
+export type CostCenterRequest = Omit<CostCenterDto, "id">;
+
+export interface AccountBalanceDto {
+  accountId: string;
+  code: string;
+  name: string;
+  accountType: AccountType;
+  debit: number;
+  credit: number;
+  balance: number;
+}
+
+export interface BalanceDto {
+  from: string;
+  to: string;
+  totalDebit: number;
+  totalCredit: number;
+  difference: number;
+  accounts: AccountBalanceDto[];
+}
+
+export interface IncomeStatementLineDto {
+  accountId: string;
+  code: string;
+  name: string;
+  accountType: AccountType;
+  amount: number;
+}
+
+export interface IncomeStatementDto {
+  from: string;
+  to: string;
+  totalIncome: number;
+  totalExpense: number;
+  netResult: number;
+  lines: IncomeStatementLineDto[];
+}
+
+export type AccountingPeriodStatus = "Open" | "Closed";
+
+export interface AccountingPeriodDto {
+  id: string;
+  from: string;
+  to: string;
+  status: AccountingPeriodStatus;
+  closedAt: string | null;
+  closedBy: string | null;
+  closedEntryId: string | null;
+  reopenedAt: string | null;
+  reopenedBy: string | null;
+  reopenReason: string | null;
+  createdAt: string;
+}
+
+export interface ReopenAccountingPeriodRequest {
+  reason: string;
+}
+
 /**
  * Why the taxpayer cannot bill right now. The code is what the front
  * translates: the message of the backend is in English and the screen of
