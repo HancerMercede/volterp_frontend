@@ -3,11 +3,14 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import {
   Button,
+  ConfirmModal,
   Modal,
   PageHeader,
   Pagination,
+  SearchableSelect,
   Table,
 } from "../../../components/UI";
+import { useDeleteConfirm } from "../../../hooks/useDeleteConfirm";
 import { usePagination } from "../../../hooks/usePagination";
 import { usePermission } from "../../../hooks/usePermission";
 import { useAccountStore } from "../../../stores/accountStore";
@@ -43,7 +46,7 @@ type EntryDraft = {
   lines: LineDraft[];
 };
 
-type ConfirmAction = { mode: "delete" | "reverse"; id: string };
+type ConfirmAction = "delete" | "reverse";
 
 const today = () => {
   const now = new Date();
@@ -127,7 +130,27 @@ export function JournalEntries() {
   const [editingEntry, setEditingEntry] = useState<JournalEntryDto | null>(null);
   const [draft, setDraft] = useState<EntryDraft>(emptyDraft);
   const [formError, setFormError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<ConfirmAction | null>(null);
+  const [confirmMode, setConfirmMode] = useState<ConfirmAction | null>(null);
+
+  const {
+    showDeleteConfirm,
+    handleDelete,
+    confirmDelete,
+    cancelDelete,
+  } = useDeleteConfirm({
+    onDelete: async (id: string) => {
+      if (confirmMode === "reverse") {
+        await reverseJournalEntry(id);
+      } else {
+        await deleteJournalEntry(id);
+      }
+      fetchJournalEntries(pageNumber, ITEMS_PER_PAGE);
+    },
+    successMessage:
+      confirmMode === "reverse"
+        ? t("contabilidad.journalEntries.reversed")
+        : t("contabilidad.journalEntries.deleted"),
+  });
 
   const fetchData = useCallback(() => {
     fetchJournalEntries(pageNumber, ITEMS_PER_PAGE);
@@ -161,6 +184,18 @@ export function JournalEntries() {
   const costCenterById = useMemo(
     () => new Map(costCenters.map((center) => [center.id, center])),
     [costCenters],
+  );
+
+  // The chart can hold hundreds of accounts: a native select would be a wall.
+  const accountOptions = useMemo(
+    () =>
+      accounts
+        .filter((account) => account.isPostable)
+        .map((account) => ({
+          value: account.id,
+          label: `${account.code} - ${account.name}`,
+        })),
+    [accounts],
   );
 
   const openNewEntry = useCallback(() => {
@@ -285,25 +320,8 @@ export function JournalEntries() {
   ]);
 
   const handleConfirm = useCallback(async () => {
-    if (!confirm) return;
-    try {
-      if (confirm.mode === "delete") {
-        await deleteJournalEntry(confirm.id);
-      } else {
-        await reverseJournalEntry(confirm.id);
-      }
-    } catch {
-      // The store keeps the message the backend answered.
-    }
-    setConfirm(null);
-    fetchJournalEntries(pageNumber, ITEMS_PER_PAGE);
-  }, [
-    confirm,
-    deleteJournalEntry,
-    fetchJournalEntries,
-    pageNumber,
-    reverseJournalEntry,
-  ]);
+    await confirmDelete();
+  }, [confirmDelete]);
 
   const handleBackToAccounting = useCallback(() => {
     navigate("/contabilidad");
@@ -359,14 +377,20 @@ export function JournalEntries() {
             {entry.status !== "Reversed" && (
               <Button
                 variant="secondary"
-                onClick={() => setConfirm({ mode: "reverse", id: entry.id })}
+                onClick={() => {
+                  setConfirmMode("reverse");
+                  handleDelete(entry.id);
+                }}
               >
                 {t("contabilidad.journalEntries.reverse")}
               </Button>
             )}
             <Button
               variant="secondary"
-              onClick={() => setConfirm({ mode: "delete", id: entry.id })}
+              onClick={() => {
+                setConfirmMode("delete");
+                handleDelete(entry.id);
+              }}
             >
               {t("contabilidad.journalEntries.deleteEntry")}
             </Button>
@@ -584,25 +608,17 @@ export function JournalEntries() {
           <div className={styles.lines}>
             {draft.lines.map((line, index) => (
               <div key={index} className={styles.line}>
-                <select
-                  className={styles.input}
-                  aria-label={t("contabilidad.journalEntries.account")}
+                <SearchableSelect
+                  id={`journal-account-${index}`}
+                  label={t("contabilidad.journalEntries.account")}
+                  placeholder={t("contabilidad.journalEntries.selectAccount")}
+                  emptyLabel={t("contabilidad.journalEntries.noAccountsFound")}
+                  options={accountOptions}
                   value={line.accountId}
-                  onChange={(event) =>
-                    updateLine(index, { accountId: event.target.value })
+                  onChange={(value) =>
+                    updateLine(index, { accountId: value })
                   }
-                >
-                  <option value="">
-                    {t("contabilidad.journalEntries.selectAccount")}
-                  </option>
-                  {accounts
-                    .filter((account) => account.isPostable)
-                    .map((account) => (
-                      <option key={account.id} value={account.id}>
-                        {account.code} - {account.name}
-                      </option>
-                    ))}
-                </select>
+                />
                 <input
                   type="number"
                   className={styles.input}
@@ -686,28 +702,27 @@ export function JournalEntries() {
         </div>
       </Modal>
 
-      <Modal
-        isOpen={confirm !== null}
-        onClose={() => setConfirm(null)}
+      <ConfirmModal
+        isOpen={showDeleteConfirm}
+        onConfirm={handleConfirm}
+        onCancel={cancelDelete}
         title={
-          confirm?.mode === "reverse"
+          confirmMode === "reverse"
             ? t("contabilidad.journalEntries.reverseTitle")
             : t("contabilidad.journalEntries.deleteEntry")
         }
-        subtitle={
-          confirm?.mode === "reverse"
+        message={
+          confirmMode === "reverse"
             ? t("contabilidad.journalEntries.reverseSubtitle")
             : t("contabilidad.journalEntries.deleteConfirm")
         }
-        cancelLabel={t("common.cancel")}
-        closeLabel={t("common.close")}
-      >
-        <Button onClick={handleConfirm}>
-          {confirm?.mode === "reverse"
+        confirmLabel={
+          confirmMode === "reverse"
             ? t("contabilidad.journalEntries.reverse")
-            : t("contabilidad.journalEntries.deleteEntry")}
-        </Button>
-      </Modal>
+            : t("contabilidad.journalEntries.deleteEntry")
+        }
+        cancelLabel={t("common.cancel")}
+      />
     </div>
   );
 }

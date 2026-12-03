@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Button, Modal, PageHeader, Pagination, Table } from "../../../components/UI";
+import { Button, ConfirmModal, Modal, PageHeader, Pagination, Table } from "../../../components/UI";
+import { useDeleteConfirm } from "../../../hooks/useDeleteConfirm";
 import { usePagination } from "../../../hooks/usePagination";
 import { usePermission } from "../../../hooks/usePermission";
 import { useAccountingPeriodStore } from "../../../stores/accountingPeriodStore";
@@ -48,11 +49,22 @@ export function Periods() {
   const [showForm, setShowForm] = useState(false);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [closeId, setCloseId] = useState<string | null>(null);
   const [reopenId, setReopenId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const {
+    showDeleteConfirm,
+    handleDelete,
+    confirmDelete,
+    cancelDelete,
+  } = useDeleteConfirm({
+    onDelete: async (id: string) => {
+      await closeAccountingPeriod(id);
+    },
+    successMessage: t("contabilidad.periods.closed"),
+  });
 
   const fetchData = useCallback(() => {
     fetchAccountingPeriods(pageNumber, ITEMS_PER_PAGE);
@@ -77,11 +89,8 @@ export function Periods() {
   }, [addAccountingPeriod, from, to, t]);
 
   const handleClose = useCallback(async () => {
-    if (!closeId) return;
-    await closeAccountingPeriod(closeId);
-    setCloseId(null);
-    setNotice(t("contabilidad.periods.closed"));
-  }, [closeAccountingPeriod, closeId, t]);
+    await confirmDelete();
+  }, [confirmDelete]);
 
   const handleReopen = useCallback(async () => {
     if (!reopenId) return;
@@ -135,7 +144,7 @@ export function Periods() {
       render: (period: AccountingPeriodDto) =>
         canManagePeriods ? (
           period.status === "Open" ? (
-            <Button variant="secondary" onClick={() => setCloseId(period.id)}>
+            <Button variant="secondary" onClick={() => handleDelete(period.id)}>
               {t("contabilidad.periods.close")}
             </Button>
           ) : (
@@ -223,16 +232,15 @@ export function Periods() {
         </div>
       </Modal>
 
-      <Modal
-        isOpen={closeId !== null}
-        onClose={() => setCloseId(null)}
+      <ConfirmModal
+        isOpen={showDeleteConfirm}
+        onConfirm={handleClose}
+        onCancel={cancelDelete}
         title={t("contabilidad.periods.close")}
-        subtitle={t("contabilidad.periods.closeConfirm")}
+        message={t("contabilidad.periods.closeConfirm")}
+        confirmLabel={t("contabilidad.periods.close")}
         cancelLabel={t("common.cancel")}
-        closeLabel={t("common.close")}
-      >
-        <Button onClick={handleClose}>{t("contabilidad.periods.close")}</Button>
-      </Modal>
+      />
 
       <Modal
         isOpen={reopenId !== null}

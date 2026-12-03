@@ -285,11 +285,13 @@ describe("JournalEntries", () => {
       ),
       "Ajuste de prueba",
     );
-    const accounts = within(dialog).getAllByLabelText(
-      i18n.t("contabilidad.journalEntries.account"),
-    );
-    await userEvent.selectOptions(accounts[0], "account-1");
-    await userEvent.selectOptions(accounts[1], "account-1");
+    const pickers = within(dialog).getAllByRole("combobox", {
+      name: i18n.t("contabilidad.journalEntries.account"),
+    });
+    await userEvent.click(pickers[0]);
+    await userEvent.click(screen.getByRole("button", { name: /1101 - Caja/ }));
+    await userEvent.click(pickers[1]);
+    await userEvent.click(screen.getByRole("button", { name: /1101 - Caja/ }));
     const debits = within(dialog).getAllByPlaceholderText(
       i18n.t("contabilidad.journalEntries.debit"),
     );
@@ -337,10 +339,11 @@ describe("JournalEntries", () => {
       }),
     );
     const dialog = await screen.findByRole("dialog");
-    const accounts = within(dialog).getAllByLabelText(
-      i18n.t("contabilidad.journalEntries.account"),
-    );
-    await userEvent.selectOptions(accounts[0], "account-1");
+    const pickers = within(dialog).getAllByRole("combobox", {
+      name: i18n.t("contabilidad.journalEntries.account"),
+    });
+    await userEvent.click(pickers[0]);
+    await userEvent.click(screen.getByRole("button", { name: /1101 - Caja/ }));
     await userEvent.type(
       within(dialog).getAllByPlaceholderText(
         i18n.t("contabilidad.journalEntries.debit"),
@@ -404,7 +407,7 @@ describe("JournalEntries", () => {
         name: i18n.t("contabilidad.journalEntries.deleteEntry"),
       }),
     );
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("alertdialog");
     await userEvent.click(
       within(dialog).getByRole("button", {
         name: i18n.t("contabilidad.journalEntries.deleteEntry"),
@@ -426,7 +429,7 @@ describe("JournalEntries", () => {
         name: i18n.t("contabilidad.journalEntries.reverse"),
       }),
     );
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("alertdialog");
     await userEvent.click(
       within(dialog).getByRole("button", {
         name: i18n.t("contabilidad.journalEntries.reverse"),

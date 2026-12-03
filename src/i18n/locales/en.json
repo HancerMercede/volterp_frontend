@@ -598,6 +598,7 @@
       "noLines": "The entry needs at least two lines, with debit and credit.",
       "amountRequired": "Enter the debit or the credit of the line",
       "selectAccount": "Choose the account",
+      "noAccountsFound": "No accounts found",
       "reversesEntry": "Reverses"
     },
     "costCenters": {

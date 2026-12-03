@@ -160,7 +160,7 @@ describe("Periods", () => {
         name: i18n.t("contabilidad.periods.close"),
       }),
     );
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("alertdialog");
     await userEvent.click(
       within(dialog).getByRole("button", {
         name: i18n.t("contabilidad.periods.close"),

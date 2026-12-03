@@ -601,6 +601,7 @@
       "noLines": "El asiento necesita al menos dos líneas, con debe y haber.",
       "amountRequired": "Indica el debe o el haber de la línea",
       "selectAccount": "Elige la cuenta",
+      "noAccountsFound": "No hay cuentas",
       "reversesEntry": "Reversa de"
     },
     "costCenters": {
