@@ -2,6 +2,13 @@
   padding: 0;
 }
 
+.subNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: var(--space-lg);
+}
+
 .summaryCards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

@@ -25,6 +25,11 @@ import {
   FileText,
   Inbox,
   Cog,
+  BookOpen,
+  Wallet,
+  Scale,
+  Percent,
+  CalendarRange,
   type LucideIcon,
 } from "lucide-react";
 
@@ -58,4 +63,9 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   comprobantes: FileText,
   recepcion: Inbox,
   facturacionConfiguracion: Cog,
+  diario: BookOpen,
+  centrosCosto: Wallet,
+  balance: Scale,
+  estadoResultados: Percent,
+  periodos: CalendarRange,
 };

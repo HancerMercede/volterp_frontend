@@ -79,6 +79,31 @@ const AccountsPayable = lazy(() =>
     default: m.AccountsPayable,
   })),
 );
+const JournalEntries = lazy(() =>
+  import("./pages/Contabilidad/JournalEntries/JournalEntries").then((m) => ({
+    default: m.JournalEntries,
+  })),
+);
+const Balance = lazy(() =>
+  import("./pages/Contabilidad/Balance/Balance").then((m) => ({
+    default: m.Balance,
+  })),
+);
+const IncomeStatement = lazy(() =>
+  import("./pages/Contabilidad/IncomeStatement/IncomeStatement").then((m) => ({
+    default: m.IncomeStatement,
+  })),
+);
+const CostCenters = lazy(() =>
+  import("./pages/Contabilidad/CostCenters/CostCenters").then((m) => ({
+    default: m.CostCenters,
+  })),
+);
+const Periods = lazy(() =>
+  import("./pages/Contabilidad/Periods/Periods").then((m) => ({
+    default: m.Periods,
+  })),
+);
 const RRHH = lazy(() =>
   import("./pages/RRHH/RRHH").then((m) => ({ default: m.RRHH })),
 );
@@ -183,6 +208,14 @@ function AppRoutes() {
           <Route path="/contabilidad/cuentas" element={<Accounts />} />
           <Route path="/contabilidad/cxc" element={<AccountsReceivable />} />
           <Route path="/contabilidad/cxp" element={<AccountsPayable />} />
+          <Route path="/contabilidad/diario" element={<JournalEntries />} />
+          <Route path="/contabilidad/balance" element={<Balance />} />
+          <Route
+            path="/contabilidad/estado-resultados"
+            element={<IncomeStatement />}
+          />
+          <Route path="/contabilidad/centros-costo" element={<CostCenters />} />
+          <Route path="/contabilidad/periodos" element={<Periods />} />
           <Route path="/rrhh" element={<RRHH />} />
           <Route path="/rrhh/nomina" element={<Nomina />} />
           <Route path="/rrhh/asistencia" element={<Asistencia />} />
