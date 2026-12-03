@@ -156,7 +156,7 @@ interface AccountingPeriodDto { id: string; from: string; to: string; status: Ac
 | T0 | S9 | **El contrato compartido** (lo edita el padre): los DTOs en `src/domain/types/index.ts`, las constantes de endpoints en `src/infrastructure/api/config.ts`, las claves i18n en `src/i18n/locales/{es,en}.json` | inline | PENDING |
 | T1 | S2, S7, S9 | **El diario, lado lectura**: `journalEntryService`, `journalEntryStore`, la página `JournalEntries/` (lista paginada + detalle), el test, las claves i18n ya agregadas por T0 | delegado | PENDING |
 | T2 | S3, S7, S9 | **Los centros de costo**: `costCenterService`, `costCenterStore`, la página `CostCenters/` (CRUD), el test | delegado | PENDING |
-| T3 | S4, S7, S9 | **El diario, lado escritura**: el editor del asiento (crear/editar/borrar/anular) + el selector de centro de costo por línea | delegado (después de T1 y T2) | PENDING |
+| T3 | S4, S7, S9 | **El diario, lado escritura**: el editor del asiento (crear/editar/borrar/anular) + el selector de centro de costo por línea + **resolver el código de la cuenta y el nombre del centro de costo** en la lista y en el detalle (el backend sólo manda los GUID) | delegado (después de T1 y T2) | PENDING |
 | T4 | S5, S7, S9 | **El balance y el estado de resultados**: `accountingReportsService`, el store, las páginas `Balance/` y `IncomeStatement/`, los tests | delegado | PENDING |
 | T5 | S6, S7, S9 | **Los cierres de período**: `accountingPeriodService`, el store, la página `Periods/` (listar, cerrar, reabrir con motivo), el test | delegado | PENDING |
 | T6 | S8, S9 | **Las rutas y la navegación**: los lazy y las rutas en `src/App.tsx`, la fila de sub-navegación del padre, los docs del plan anterior (la fila de T6 PENDING, la receta de vitest, la cabecera) y el seam check final | inline | PENDING |
@@ -164,6 +164,8 @@ interface AccountingPeriodDto { id: string; from: string; to: string; status: Ac
 **Las superficies compartidas las edita el padre** (T0 y T6): `src/domain/types/index.ts`, `src/infrastructure/api/config.ts`, `src/i18n/locales/*.json`, `src/App.tsx`. Cada unidad delegada es dueña sólo de sus archivos → **superficies disjuntas**.
 
 **Commits**: una unidad de trabajo por commit, con código + tests + docs juntos (`feat(contabilidad): …`).
+
+**Orden de ejecución**: T0 → T1 → T2 → **T3** → T4 → T5 → T6. T3 va justo después de T2 (no al final) porque es el núcleo del módulo y porque su editor necesita el store de centros de costo que T2 deja. T4 y T5 son independientes entre sí y de T1/T2/T3 → se pueden reencolar.
 
 ## Log
 
@@ -190,3 +192,79 @@ El plan anterior dice `npx vitest run --pool=threads --no-file-parallelism` y "e
 ### L5 — 2026-12-03 — el estado verificado del backend (la fuente del contrato)
 
 Rutas, DTOs, enums y permisos leídos de los controladores y los DTOs del backend el 2026-12-03 → están en `## Contract`. El backend está mergeado en `development` y su suite está verde (1407 tests).
+
+### L6 — 2026-12-03 — T1 entregado y verificado, y dos decisiones que dejó
+
+T1 (el diario, lado lectura) quedó en el árbol y verificado por el padre: **20 tests verdes en 3 archivos** (`JournalEntries` 6, `Contabilidad` 4, `menuRoutes` 10) + `tsc -b` OK. Se cableó el lazy, la ruta `/contabilidad/diario` y su entrada de menú.
+
+Dos cosas que el worker reportó y que **no** se aceptan como están:
+
+1. **La columna "Cuenta" mostraba el `accountId` crudo** (un GUID): `JournalLineDto` sólo trae `accountId` y `costCenterId`. La solución es estructural, no un parche: la página resuelve el **código** de la cuenta y el **nombre** del centro de costo contra los stores que ya existen (`useAccountStore`, `useCostCenterStore`) → entra en **T3**, que ya necesita esos dos selectores para el editor.
+2. **El copy de `noPermission` decía "modificar"** pero el gate de esta unidad es de **lectura** → se separó: `noPermission` = "ver" y `noWritePermission` = "modificar" (la que usará T3).
+
+También quedó decidido: el botón "Volver a Contabilidad" **se queda** en las páginas hijas (es el patrón de las tres hermanas) y la fila de sub-navegación del padre no lo sustituye.
+
+### L7 — 2026-12-03 — el dueño fija la regla de los commits
+
+> "No comitees nada hasta que todo este ready"
+
+> "tienes que esperar que yo te diga que hagas el commit termina todo y luego comiteamos"
+
+T0 quedó commiteado (`c07adfa`) y **todo lo demás se verifica pero no se commitea** hasta que el dueño lo ordene. Los commits de unidad se hacen al final, cuando la unidad esté verificada.
+
+**El entorno no aguanta los workers en paralelo**: tres de los cuatro workers lanzados a la vez murieron con `code 134` (OOM) antes de escribir una línea → **las unidades van secuenciales**, una detrás de otra.
+
+### L8 — 2026-12-03 — las claves i18n de T3 las agrega el padre (y el orden de ejecución)
+
+Antes de lanzar T3, el padre agrego las 15 claves que su editor necesita (ya están en `es.json` y `en.json`, en paridad → 191 claves de contabilidad en cada uno): `addLine`, `removeLine`, `totalDebit`, `totalCredit`, `balanced`, `unbalanced`, `deleteEntry`, `deleteConfirm`, `reverseTitle`, `reverseSubtitle`, `noLines`, `amountRequired`, `selectAccount`, `reversesEntry` y `noWritePermission`.
+
+**El orden de ejecución cambió**: T3 va justo después de T2 (es el núcleo del módulo y su editor necesita el store de centros de costo), y T4/T5 pasan detrás. T4 y T5 son independientes entre sí → se pueden reencolar.
+
+### L9 — 2026-12-03 — T2 entregado y verificado, y T4 lo hizo el padre
+
+**T2 (los centros de costo)**: verificado por el padre — **10 tests verdes + `tsc -b` OK**. Quedó cableado: lazy + `/contabilidad/centros-costo` + su entrada de menú (`sidebar.centrosCosto`, icono `Wallet`, orden 50). El worker reportó dos decisiones suyas que se aceptan: el `notes` vacío viaja como `""` (no `null`) —el `notes` del centro de costo es un campo distinto al de la cuenta, no hay un precedente que lo atiese— y la denegación de lectura usa `permissions.noPermission` (una clave que ya existía, como hace la página de certificados).
+
+**T4 (el balance y el estado de resultados) lo hizo el padre, en línea**, mientras T3 corría en un worker: el proceso del padre no compite por los slots de agente (sólo uno puede vivir a la vez en esta máquina) y así no se pierde una ronda. Lleva `accountingReportsService`, `accountingReportsStore`, las páginas `Balance/` y `IncomeStatement/` (rango de fechas, totales y tabla) y sus dos tests. Cableado: los lazy, las rutas `/contabilidad/balance` y `/contabilidad/estado-resultados`, y las entradas de menú (iconos `Scale` y `Percent`).
+
+Las **5 etiquetas de tipo de cuenta** (`typeAsset`, `typeLiability`, `typeEquity`, `typeIncome`, `typeExpense`) se agregaron a los dos namespaces nuevos: los reportes muestran el tipo en el idioma del usuario, no el `Asset` crudo del backend.
+
+### L10 — 2026-12-03 — T4 y T5 verificados, y las cinco rutas del módulo
+
+- **T4 (balance y estado de resultados)**: **10/10 verdes**. Los dos tests que fallaron la primera vez fallaron por una razón real y no por el código: la misma cifra aparecía dos veces (en la fila y en el total) → `getByText` encontraba múltiples elementos. Los fixtures se ajustaron para que cada número sea distinguible y el total que sí se repite se afirma con `getAllByText(...).toHaveLength(2)`.
+- **T5 (los períodos)**: **8/8 verdes a la primera**. Tres correcciones antes de probarlo: el gate por rol usa el `Rol` del repo (no strings sueltas), las acciones de cerrar y reabrir van **como columna de la fila** (el `Table` sólo tiene un slot de acción) con un botón según el estado del período, y el motivo de la reapertura es **obligatorio**: si viene vacío se muestra el error y **no** se llama al service.
+- **Las cinco rutas del módulo** quedan en el router y en el menú (`menuRoutes.test.ts` exige que toda ruta exista en el menú): `diario` (orden 40, icono `BookOpen`), `centros-costo` (50, `Wallet`), `balance` (60, `Scale`), `estado-resultados` (70, `Percent`) y `periodos` (80, `CalendarRange`), todas con `permission: 'contabilidad.read'`.
+- La sub-navegación del padre (`S8`) ya apunta a las cinco; el "Volver a Contabilidad" queda en cada hija, como en las tres hermanas.
+
+### L11 — 2026-12-03 — T3: el worker murió por el proveedor y el padre lo terminó
+
+El worker de T3 (`mx85difm-a-39x3`) **no escribió un solo archivo en 14 minutos**: se quedó leyendo y su log terminó en `provider_unavailable` (un fallo del proveedor, no del trabajo). Se lo canceló y **el padre took la unidad en línea** — las cuatro unidades de lectura ya habían salido limpias así (T4 y T5). El resultado: **14/14 verdes + `tsc -b` OK**.
+
+Dos fallas que aparecieron y cómo quedaron (las dos eran de los tests, no del código):
+
+1. **El test no era hermético** (esta es la importante). La página del diario carga los catálogos de cuentas y centros de costo para resolver el código y el nombre → en los tests eso salía a la **red real** → el 401 disparaba el cierre de sesión → el `permissionStore.reset()` **vacía los permisos a mitad del test siguiente** → los primeros tests del archivo pasaban y los últimos fallaban con "no tienes permiso" (y **en aislamiento el test pasaba**: la firma del estado filtrado). La solución: **mockear los dos services** → el test quedó hermético.
+2. **El asiento de ejemplo tenía una sola línea** → el editor bloquea el guardado (exige al menos dos) → el service nunca se llamaba → el comportamiento era correcto y el test estaba mal → el fixture pasó a ser un asiento de partida doble real, y con él el test de la actualización manda las dos líneas y el `concurrencyToken`.
+
+**La trampa del contrato que quedó respetada**: `UpdateJournalEntryRequest` tiene `Status = Draft` por defecto → si el front no manda el estado, **editar un asiento posteado lo vuelve borrador en silencio** → el editor manda siempre el estado que tiene la entrada.
+
+**Lo que T3 entrega**: crear, editar, **anular** y **eliminar** un asiento; el editor con sus líneas y el selector de cuenta y de centro de costo; los totales con el aviso "Cuadra / No cuadra"; y **el fin del GUID**: la columna "Cuenta" muestra `1101 - Caja` y el centro de costo `CC-100 - Ventas`, resueltos contra `useAccountStore` y `useCostCenterStore`.
+
+### L12 — 2026-12-03 — el seam check final
+
+| Comprobación | Resultado |
+|---|---|
+| Suite completa (`--pool=forks --maxWorkers=1`) | **82 archivos · 699 tests · 0 rojos** (antes 77/657 → +5 archivos, +42 tests) |
+| `npm run build` (`tsc -b && vite build`) | **exit 0** |
+| `npx eslint .` | **5 errores, todos en `src/pages/Ventas/components/VentaDetail.tsx`** (líneas 52 y 84, la regla `react-hooks/set-state-in-effect`) → **un archivo que esta feature no toca**: la base del repo ya estaba roja. Los archivos de esta feature pasan limpios. |
+
+El `eslint` de los archivos de T1/T2/T3 (los que faltaban) se corrió aparte: **exit 0**.
+
+**Los commits de la rama** (una unidad por entidad, como el propio repo agrupó `T3+T4` en un commit):
+
+1. `feat(contabilidad): el diario` → el service, el store, la página, su CSS y su test (la lectura y el editor son los mismos cinco archivos: una sola entidad, un solo commit).
+2. `feat(contabilidad): los centros de costo` → el service, el store, la página, su CSS y su test.
+3. `feat(contabilidad): el balance y el estado de resultados` → el service, el store, las dos páginas, sus CSS y sus dos tests.
+4. `feat(contabilidad): los cierres de período` → el service, el store, la página, su CSS y su test.
+5. `feat(contabilidad): las rutas del módulo y el menú` → `App.tsx`, `menuRoutes.ts`, `icons.ts`, los dos locales, la sub-navegación del padre y su CSS.
+6. `docs(tasks): el plan del módulo de contabilidad del front` → este plan y la reconciliación del plan anterior.
+
+El orden importa: **las rutas van al final** porque el `App.tsx` referencia las páginas → si las rutas entraran antes, el build rompería.

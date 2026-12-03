@@ -1,7 +1,7 @@
 # Contabilidad — módulo con sub-navegación (Cuentas, CxC, CxP, Transacciones)
 
 Objetivo: que **Contabilidad** sea un tab principal con hijos navegables, homologando el sistema con lo que el backend expone hoy.
-**Branch**: `feature/contabilidad-modulo` (base `development` @ `82f91a7`) · **Delivery**: `ask-on-risk` · **Test runner**: `vitest` (`npx vitest run --pool=threads`) + `tsc -b && vite build` + `eslint .`
+**Branch**: `feature/contabilidad-modulo` (base `development` @ `82f91a7`) · **Delivery**: `ask-on-risk` · **Test runner**: `vitest` (`npx vitest run --pool=forks --maxWorkers=1`) + `tsc -b && vite build` + `eslint .`
 
 > **Estado del backend (auditoría read-only 2026-11-07, `feature/accounting` @ `27a1170`)**:
 > lo único contable real expuesto por HTTP es el **catálogo de cuentas** (`api/accounts`). El resto es el ledger legacy plano `AccountingTransaction` (sin `AccountId`, sin partida doble), que T8 retirará. **Cero `JournalEntry`/`JournalLine`/`CostCenter`/`AccountBalance` en todo el repo.**
@@ -117,7 +117,7 @@ Filas que salen de la tabla de tareas: el trabajo ya está hecho. El commit de c
 | T3 | S2 · `AccountDto`/`AccountRequest` en `domain/types`, `ACCOUNTS` en `config.ts`, `accountService.ts`, store de cuentas · delegado · HECHO — `AccountDto`/`AccountType`/`AccountRequest` (sin `companyId`), `ACCOUNTS: "/api/accounts"`, `accountService` con la forma canónica, `accountStore` con el shape universal |
 | T4 | S2 · Página `pages/Contabilidad/Accounts/` — árbol de cuentas, CRUD con `useCrudForm`, reglas del backend espejadas · delegado · HECHO — árbol armado y ordenado en el front, `mapEntityToForm`, `combobox` para el padre, mensajes del backend verbatim, gate Admin/SuperAdmin (ver L12), 11 tests |
 | T5 | S3, S4 · `CxC` y `CxP` como read-models: services sobre `/api/sales` y `/api/purchases`, agrupación por cliente/proveedor · delegado · HECHO — `083d14b` (`useAccountsReceivable`/`useAccountsPayable` + páginas `AccountsReceivable`/`AccountsPayable`, 16 tests) |
-| T6 | S2, S3, S4 · Rutas hijas en `App.tsx`, claves i18n de las páginas nuevas, tests de página (patrón `src/test/components/Compras.test.tsx`), seam check: `vitest --pool=threads` + `tsc -b && vite build` + `eslint .` · delegado · PENDIENTE |
+| T6 | S2, S3, S4 · Rutas hijas en `App.tsx`, claves i18n de las páginas nuevas, tests de página (patrón `src/test/components/Compras.test.tsx`), seam check: `vitest --pool=forks --maxWorkers=1` + `tsc -b && vite build` + `eslint .` · delegado · HECHO — cerrada en L17; la receta de vitest de esta fila caducó (ver L19) |
 | T7 | S6 · **7 tokens referenciados y nunca declarados**: `--accent-color`, `--color-background`, `--color-primary`, `--surface-secondary`, `--surface-tertiary`, `--text-inverse`, `--text-inverse-muted` · inline · HECHO — los 4 que sí se usan, declarados (`ea606cd`); `--accent-color`, `--color-background` y `--color-primary` no aparecen en `src/`: alias muertos, no hay nada que arreglar |
 | T9 | S2 · **Espejar las reglas que el front puede comprobar**: auto-padre excluido del combobox, prefijo del código del hijo validado contra el código del padre, borrado bloqueado cuando la cuenta tiene hijas. Más las sondas de regresión del gate quehengas de verificar · delegado · HECHO — 3 reglas previenen en el front, gate endurecido en el camino de escritura, 25 tests verdes |
 | T10 | S1 · **Se cae la hija de transacciones**: el padre queda con el reporte de transacciones y las hijas son Cuentas, CxC y CxP · inline · HECHO — página, lazy, ruta, botón de navegación y 3 claves i18n levantados; el padre sigue renderizando `TransactionsPanel` |
@@ -159,7 +159,7 @@ El Sidebar es plano y deriva la URL del `key` (`Sidebar.tsx:87`). El patrón de 
 - `src/components/Support/ChatInput.module.css:50`: `var(--primary-hover)` (nunca declarado) → `var(--primary-dark)`. El hover del botón **no se aplicaba**.
 - `src/components/Support/ChatHeader.module.css:41,47`: `var(--success)` (nunca declarado) → **arreglado en cascada** al declarar `--success`.
 
-**Verificación**: 35 archivos / 271 tests verde, `tsc -b` sin errores, eslint limpio sobre los archivos tocados. La suite corre con `npx vitest run --pool=threads` (el pool `forks` no arranca en Windows).
+**Verificación**: 35 archivos / 271 tests verde, `tsc -b` sin errores, eslint limpio sobre los archivos tocados. La suite corría entonces con `npx vitest run --pool=threads` (el pool `forks` no arrancaba en Windows) → **esa receta caducó**: ver L19.
 
 **Corrección de estilo (el owner la señaló)**: el bloque de comentario de 8 líneas que se había puesto en `variables.css` **era incorrecto**. La regla de casa, verificada contra el repo: `jwt.ts` usa JSDoc de 2-4 líneas, `normalizeSearch.ts` no tiene ninguno, y `variables.css` **no tenía ni un comentario**. Un comentario existe sólo cuando el *por qué* no es evidente del código, y entonces es una línea. Se eliminó el bloque y se resolvió con un token (`--warning: var(--primary)`) que hace innecesaria la explicación.
 
@@ -285,7 +285,13 @@ Al explicar `SupplierPayable` (la fila del read-model de CxP, que **no** duplica
 - **El fix** ✓ (`95f38b8`): **una línea** en `config.ts` + **el snippet del template en el mismo commit** (`FRONTEND-SKELETON-TEMPLATE.md:679`, que traía la ruta vieja) → la maintenance rule: el snippet va con el archivo que toca ✓.
 - **Verificación** ✓: `npx vitest run` de los 5 archivos de contabilidad → **47 verdes / 0 rojos** ✓ · `npx tsc -p tsconfig.app.json --noEmit` exit 0 ✓ · `npx eslint src/infrastructure/api/config.ts` exit 0 ✓.
 - **Lo que sigue para que el módulo diga la verdad** ✓: (a) el **`/api/accounts` que el front ya llama no existe en `development`** → vive en la rama `feature/accounting` del back (su `AccountsController`), sin mergear; (b) **no hay endpoint agrupado de CxC/CxP** en ningún lado → el CxC/CxP del front agrupa en el cliente una página de 100 (`useAccountsReceivable.ts:16`, `useAccountsPayable.ts:16`) → **el saldo que muestra no es el saldo real**.
-- **Risk**: none ✓ (una ruta ✓ · ningún dato ✓ · el snippet del template va con el código ✓). **T8 sigue PENDING**: `config.ts:22` apunta a `/api/accounting-transactions` y el back enruta `[Route("api/[controller]")]` → `/api/accountingtransactions` → el panel de transacciones del padre da 404 hoy.
+- **Risk**: none ✓ (una ruta ✓ · ningún dato ✓ · el snippet del template va con el código ✓). **T8 está cerrada**: el commit `95f38b8` ya corrigió la ruta.
+
+### L19 — 2026-12-03 — reconciliación con el backend mergeado
+
+- **La receta de los tests caducó**: `npx vitest run --pool=threads --no-file-parallelism` ya no funciona en esta máquina. Los workers en paralelo **no arrancan** → los archivos que no arrancan se cuentan como *errores*, no como tests rojos (por eso el dueño vio "32 errores" sin un solo test rojo). La receta que funciona es **`npx vitest run --pool=forks --maxWorkers=1`** (aislamiento por defecto, un worker) → 77 archivos y 657 tests verdes en 5m16s. `--no-isolate` no se usa: compartir el entorno entre archivos filtra el estado de los stores y produce fallas falsas. La cabecera y la fila de T6 de este doc ya apuntan a la receta nueva.
+- **El backend entregó el módulo de contabilidad el 2026-12-03** (73 commits a `development`): por HTTP ya existen `api/journal-entries`, `api/accounting-reports/balance`, `api/accounting-reports/income-statement`, `api/accounting-periods` y `api/cost-centers`, además de `api/accounts` que este front ya llamaba. Ese "`api/accounts` que no existe en `development`" que este doc daba por cierto **ya existe**.
+- **El trabajo que de aquí sale** (el diario, los reportes, los cierres y los centros de costo en el front) tiene su propio plan y su propia rama: `odd/tasks/contabilidad-diario.md` (`feature/contabilidad-diario`). Este doc queda cerrado: su alcance (el padre, las tres hijas, las rutas, las claves i18n y los tests) está entregado.
 
 ## Relevant Files
 
