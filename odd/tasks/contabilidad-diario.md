@@ -268,3 +268,20 @@ El `eslint` de los archivos de T1/T2/T3 (los que faltaban) se corrió aparte: **
 6. `docs(tasks): el plan del módulo de contabilidad del front` → este plan y la reconciliación del plan anterior.
 
 El orden importa: **las rutas van al final** porque el `App.tsx` referencia las páginas → si las rutas entraran antes, el build rompería.
+
+### L13 — 2026-12-03 — la validación contra el template (y dos correcciones)
+
+El dueño preguntó si el código se validó contra `FRONTEND-SKELETON-TEMPLATE.md`. **La primera respuesta honesta es que no**: a los workers se les mandó leer §3.2 y §4.7–§4.11, pero el padre no lo había leído en esta sesión (se apoyó en la tarjeta de patrones del explorador). Leído y validado el §3.2, el §4.9, el §4.10, el §4.11 y la *maintenance rule*.
+
+**Lo que CUMPLÍA** (verificado en el código): los 7 pasos de §3.2 en cada página · el shape de store con las mutaciones que re-lanzan y los readers que no · la forma canónica del service, sin `fetch` directo ni `BASE_URL` hardcodeado · nada de React en `infrastructure/` · sin `any`, sin barrel nuevo, sin clases · el código en inglés y las rutas en español · la i18n en paridad · el CSS sólo con tokens (y sin `--primary`/`--text-muted` como color de texto) · `useMemo` para el estado derivado · `mapEntityToForm` donde el DTO trae nulos · los tres guards que el backend exige de verdad.
+
+**Lo que VIOLABA, y se corrigió:**
+
+1. **El estado del modal de confirmación rehecho a mano.** El §3.2 (paso 5) y el §4.9 lo prohíben: *"No re-implementar el estado del modal de borrado en la página (`deleteId` + `showDeleteConfirm` + `confirmDelete`). Usar `useDeleteConfirm`"*. Lo tenía el diario (borrar y anular) y los períodos (cerrar) → **ahora los dos usan `useDeleteConfirm`** (y el `ConfirmModal` cierra solo, porque él mismo llama `onCancel()`).
+2. **Un `<select>` nativo para las cuentas.** El §4.9: *"No usar `<select>` para referencias a entidades con muchos registros (proveedores, productos)"* — el plan de cuentas llega a 200 → **ahora es `SearchableSelect`** (el de los centros de costo se queda como select: son pocos y la regla lo permite).
+
+**Lo que resultó NO ser violación**: la *maintenance rule* (actualizar el snippet del template cuando se toca un archivo que lo tiene). Los snippets del template son **patrones genéricos**, no listas: no enumeran ni los endpoints ni las rutas de contabilidad → los cambios de esta feature no invalidan ninguno → no hay snippet que actualizar.
+
+**Un detalle que salió al validar**: el `ConfirmModal` es un **`alertdialog`**, no un `dialog` → tres tests que buscaban `role="dialog"` fallaban → se ajustaron al rol real.
+
+**Verificación tras las correcciones**: **82 archivos · 699 tests verdes**, `npm run build` **exit 0**, `eslint` de los archivos de la feature **exit 0**. El commit: `fix(contabilidad): los modales de confirmacion y el selector de cuentas siguen el template`.
