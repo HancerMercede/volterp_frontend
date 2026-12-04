@@ -153,13 +153,13 @@ interface AccountingPeriodDto { id: string; from: string; to: string; status: Ac
 
 | ID | S# | Alcance | Ruta | Estado |
 |---|---|---|---|---|
-| T0 | S9 | **El contrato compartido** (lo edita el padre): los DTOs en `src/domain/types/index.ts`, las constantes de endpoints en `src/infrastructure/api/config.ts`, las claves i18n en `src/i18n/locales/{es,en}.json` | inline | PENDING |
-| T1 | S2, S7, S9 | **El diario, lado lectura**: `journalEntryService`, `journalEntryStore`, la página `JournalEntries/` (lista paginada + detalle), el test, las claves i18n ya agregadas por T0 | delegado | PENDING |
-| T2 | S3, S7, S9 | **Los centros de costo**: `costCenterService`, `costCenterStore`, la página `CostCenters/` (CRUD), el test | delegado | PENDING |
-| T3 | S4, S7, S9 | **El diario, lado escritura**: el editor del asiento (crear/editar/borrar/anular) + el selector de centro de costo por línea + **resolver el código de la cuenta y el nombre del centro de costo** en la lista y en el detalle (el backend sólo manda los GUID) | delegado (después de T1 y T2) | PENDING |
-| T4 | S5, S7, S9 | **El balance y el estado de resultados**: `accountingReportsService`, el store, las páginas `Balance/` y `IncomeStatement/`, los tests | delegado | PENDING |
-| T5 | S6, S7, S9 | **Los cierres de período**: `accountingPeriodService`, el store, la página `Periods/` (listar, cerrar, reabrir con motivo), el test | delegado | PENDING |
-| T6 | S8, S9 | **Las rutas y la navegación**: los lazy y las rutas en `src/App.tsx`, la fila de sub-navegación del padre, los docs del plan anterior (la fila de T6 PENDING, la receta de vitest, la cabecera) y el seam check final | inline | PENDING |
+| T0 | S9 | **El contrato compartido** (lo edita el padre): los DTOs en `src/domain/types/index.ts`, las constantes de endpoints en `src/infrastructure/api/config.ts`, las claves i18n en `src/i18n/locales/{es,en}.json` | inline | HECHO — `c07adfa` |
+| T1 | S2, S7, S9 | **El diario, lado lectura**: `journalEntryService`, `journalEntryStore`, la página `JournalEntries/` (lista paginada + detalle), el test, las claves i18n ya agregadas por T0 | delegado | HECHO — `a1e238a` |
+| T2 | S3, S7, S9 | **Los centros de costo**: `costCenterService`, `costCenterStore`, la página `CostCenters/` (CRUD), el test | delegado | HECHO — `f9facad` |
+| T3 | S4, S7, S9 | **El diario, lado escritura**: el editor del asiento (crear/editar/borrar/anular) + el selector de centro de costo por línea + **resolver el código de la cuenta y el nombre del centro de costo** en la lista y en el detalle (el backend sólo manda los GUID) | delegado (después de T1 y T2) | HECHO — `a1e238a` y `f618178` (el worker murió por `provider_unavailable` y el padre lo terminó; el `f618178` es el fix de las reglas del template) |
+| T4 | S5, S7, S9 | **El balance y el estado de resultados**: `accountingReportsService`, el store, las páginas `Balance/` y `IncomeStatement/`, los tests | delegado | HECHO — `546e4b8` (lo hizo el padre) |
+| T5 | S6, S7, S9 | **Los cierres de período**: `accountingPeriodService`, el store, la página `Periods/` (listar, cerrar, reabrir con motivo), el test | delegado | HECHO — `ade9f52` (lo hizo el padre) |
+| T6 | S8, S9 | **Las rutas y la navegación**: los lazy y las rutas en `src/App.tsx`, la fila de sub-navegación del padre, los docs del plan anterior (la fila de T6 PENDING, la receta de vitest, la cabecera) y el seam check final | inline | HECHO — `3f4d222` (las rutas y el menú) · `19755d5` y `d47ae7d` (los docs) |
 
 **Las superficies compartidas las edita el padre** (T0 y T6): `src/domain/types/index.ts`, `src/infrastructure/api/config.ts`, `src/i18n/locales/*.json`, `src/App.tsx`. Cada unidad delegada es dueña sólo de sus archivos → **superficies disjuntas**.
 
