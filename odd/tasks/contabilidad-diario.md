@@ -285,3 +285,25 @@ El dueño preguntó si el código se validó contra `FRONTEND-SKELETON-TEMPLATE.
 **Un detalle que salió al validar**: el `ConfirmModal` es un **`alertdialog`**, no un `dialog` → tres tests que buscaban `role="dialog"` fallaban → se ajustaron al rol real.
 
 **Verificación tras las correcciones**: **82 archivos · 699 tests verdes**, `npm run build` **exit 0**, `eslint` de los archivos de la feature **exit 0**. El commit: `fix(contabilidad): los modales de confirmacion y el selector de cuentas siguen el template`.
+
+### L14 — 2026-12-03 — el merge a `development` y lo que hubo que corregir en el camino
+
+La rama `feature/contabilidad-diario` quedó mergeada a `development` (fast-forward) y pusheada: `development` = `origin/development` = `7c5fced`.
+
+**Dos cosas que el dueño señaló y quedan corregidas:**
+
+1. **"El git es lentísimo" era una afirmación sin base.** El merge+push tomó 36 segundos. Lo cierto: el repo tiene el **commit-graph roto** (sale el aviso `unable to find all commit-graph files`) y **`git show --stat` se cuelga**; el resto de las operaciones van normales. La generalización era del padre, no del repo.
+2. **El merge falló dos veces con `error: cannot stat '<carpeta>': Permission denied`** → y no eran permisos del repo: `ls` e `icacls` tampoco podían abrirlas (Windows: "Access is denied"). **La causa era el dev server de Vite que había quedado vivo** (el `job_stop` mata el shell pero **no al proceso node hijo**) → su watcher tenía abiertas las 5 carpetas nuevas → el fast-forward no podía borrarlas para pasar de la rama a `development`. Se resolvió matando el PID del node (`taskkill /PID 45688 /F`) → las carpetas se abrieron → el merge entró limpio.
+
+**La lección que queda para la casa**: cuando se lanza un proceso que tiene hijos (un dev server, un watcher), **pararlo no es `job_stop`**: hay que identificar el PID del hijo y matarlo. Y al quitar una herramienta del medio (como este dev server), hay que confirmar que no quedó ningún hijo vivo.
+
+### L14 — 2026-12-03 — el merge a `development` y lo que hubo que corregir en el camino
+
+La rama `feature/contabilidad-diario` quedó mergeada a `development` (fast-forward) y pusheada: `development` = `origin/development` = `7c5fced`.
+
+**Dos cosas que el dueño pointed out y quedan corregidas:**
+
+1. **"El git es lentísimo" era una afirmación sin base.** El merge+push Took 36 segundos. Lo cierto: el repo tiene el **commit-graph roto** (sale el aviso `unable to find all commit-graph files`) y **`git show --stat` se cuelga**; el resto de las operaciones van normales. La generalización era del padre, no del repo.
+2. **El merge falló dos veces con `error: cannot stat '<carpeta>': Permission denied`** → y no erapermissions del repo: `ls` e `icacls` tampoco podían abrirlas (Windows: "Access is denied"). **La causa era el dev server de Vite que había quedado vivo** (el `job_stop` mata el shell pero **no al proceso node hijo**) → su watcher tenía abiertas las 5 carpetas nuevas → el fast-forward no podía borrarlas para pasar de la rama a `development`. Se resolvió matando el PID del node (`taskkill /PID 45688 /F`) → las carpetas se abrieron → el merge entró limpio.
+
+**La lección que queda para la casa**: cuando se lanza un proceso que tiene hijos (un dev server, un watcher), **pararlo no es `job_stop`**: hay que identificar el PID del hijo y matarlo. Y al quitar una herramienta del medio (como este dev server), hay que confirmar que no quedó ningún hijo vivo.
