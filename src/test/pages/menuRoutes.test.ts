@@ -34,6 +34,8 @@ const OUT_OF_MENU: Record<string, string> = {
   "/invalid-link": "es publica: el menu es de las pantallas protegidas",
   "/nueva-venta":
     "se abre desde el boton de la lista de ventas: no es un item del menu",
+  "/contabilidad/datos-contables":
+    "es una pantalla del modulo de contabilidad: se abre desde la sub-navegacion del modulo",
 };
 
 describe("las rutas del menu y las del router no se separan", () => {

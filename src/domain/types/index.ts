@@ -171,6 +171,31 @@ export interface SaleItemDto {
   taxCode?: TaxCode;
 }
 
+/**
+ * The accounting facts of the sales and of the purchases: the columns the
+ * DGII formats read. They belong to the accounting module of the app, and
+ * the value of each one is the casilla of the format, so the report writes
+ * it without a map.
+ */
+
+/** The form a sale was paid in: the casillas 17 to 23 of the format 607. */
+export type SalePaymentMethod = 17 | 18 | 19 | 20 | 21 | 22 | 23;
+
+/** The type of income of a sale: the casilla 5 of the format 607. */
+export type SaleIncomeType = 1 | 2 | 3 | 4 | 5 | 6;
+
+/** Why a document was annulled: the casilla 3 of the format 608. */
+export type AnnulmentType = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+
+/** The form a purchase was paid in: the casilla 23 of the format 606. */
+export type PurchasePaymentMethod = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/** The kind of goods and services a purchase is: the casilla 3 of the format 606. */
+export type PurchaseKind = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+
+/** What a line of a purchase is: the casillas 8 and 9 of the format 606. */
+export type SupplyKind = 1 | 2;
+
 export interface SaleDto {
   id: string;
   code: string;
@@ -193,6 +218,14 @@ export interface SaleDto {
   fiscalState?: EcfFiscalState | null;
   fiscalStatus?: ElectronicInvoiceStatus | null;
   fiscalNote?: string | null;
+  /**
+   * The accounting facts of the sale. The cashier does not see them: they
+   * live in the accounting module, and the reports of the DGII read them.
+   */
+  paymentMethod?: SalePaymentMethod | null;
+  incomeType?: SaleIncomeType | null;
+  annulmentType?: AnnulmentType | null;
+  annulmentDate?: string | null;
 }
 
 export interface CreateSaleItemRequest {
@@ -235,16 +268,23 @@ export interface CreateSaleRequest {
 export interface UpdateSaleRequest {
   clienteId: string | null;
   clienteName: string | null;
-  status: "Pending" | "Completed";
+  status: "Pending" | "Completed" | "Cancelled";
   total: number;
   notes: string | null;
   items: CreateSaleItemRequest[];
-  documentType?: TipoDocumentoVenta;
+  documentType?: EcfDocumentType;
   /**
    * The tax id of the buyer: the sale carries it. Empty means the backend
    * resolves it from the client.
    */
   receptorTaxId?: string | null;
+  /**
+   * The accounting facts of the sale. Only the accounting module sends them:
+   * the business screens do not, and a request that does not bring them
+   * keeps the ones the sale already had.
+   */
+  paymentMethod?: SalePaymentMethod | null;
+  incomeType?: SaleIncomeType | null;
 }
 
 export interface ClientDto {
@@ -363,6 +403,11 @@ export interface SupplierDto {
   category: string;
   contactPerson: string;
   imageUrl?: string | null;
+  /**
+   * The RNC or cedula of the supplier: the master datum of the supplier, the
+   * same as the one of the client.
+   */
+  taxId?: string | null;
   isActive: boolean;
   createdAt: string | null;
   updatedAt: string | null;
@@ -379,6 +424,8 @@ export interface PurchaseItemDto {
   quantity: number;
   unitPrice: number;
   subtotal: number;
+  /** What the line is: a good or a service. */
+  supplyKind?: SupplyKind;
 }
 
 export interface PurchaseDto {
@@ -392,6 +439,18 @@ export interface PurchaseDto {
   createdAt: string;
   updatedAt: string | null;
   items: PurchaseItemDto[];
+  /** The identification the supplier had when the purchase was made. */
+  supplierTaxId?: string | null;
+  /** The fiscal document of the purchase: 11 or 13 positions. */
+  ncf?: string | null;
+  /** The fiscal document a debit or credit note modifies. */
+  modifiedNcf?: string | null;
+  /** The day the document was paid: empty when it was not paid. */
+  paymentDate?: string | null;
+  /** The form the purchase was paid in. */
+  paymentMethod?: PurchasePaymentMethod | null;
+  /** The kind of goods and services the purchase is. */
+  purchaseKind?: PurchaseKind | null;
 }
 
 export type PurchaseRequest = Partial<PurchaseDto>;

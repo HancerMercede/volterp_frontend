@@ -104,6 +104,11 @@ const Periods = lazy(() =>
     default: m.Periods,
   })),
 );
+const AccountingData = lazy(() =>
+  import("./pages/Contabilidad/AccountingData/AccountingData").then((m) => ({
+    default: m.AccountingData,
+  })),
+);
 const RRHH = lazy(() =>
   import("./pages/RRHH/RRHH").then((m) => ({ default: m.RRHH })),
 );
@@ -216,6 +221,10 @@ function AppRoutes() {
           />
           <Route path="/contabilidad/centros-costo" element={<CostCenters />} />
           <Route path="/contabilidad/periodos" element={<Periods />} />
+          <Route
+            path="/contabilidad/datos-contables"
+            element={<AccountingData />}
+          />
           <Route path="/rrhh" element={<RRHH />} />
           <Route path="/rrhh/nomina" element={<Nomina />} />
           <Route path="/rrhh/asistencia" element={<Asistencia />} />

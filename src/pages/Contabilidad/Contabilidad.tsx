@@ -16,6 +16,7 @@ const SUBNAV_ITEMS = [
   { path: '/contabilidad/balance', labelKey: 'contabilidad.navBalance' },
   { path: '/contabilidad/estado-resultados', labelKey: 'contabilidad.navIncomeStatement' },
   { path: '/contabilidad/periodos', labelKey: 'contabilidad.navPeriods' },
+  { path: '/contabilidad/datos-contables', labelKey: 'contabilidad.navAccountingData' },
 ] as const;
 
 export function Contabilidad() {
