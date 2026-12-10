@@ -678,7 +678,7 @@
       "reasonMissingSupplierIdentification": "The supplier has no identification",
       "reasonDocumentDoesNotRead": "The signed document does not read",
       "reasonCommercialApprovalRejected": "The commercial approval of the document was rejected",
-      "purchaseCode": "Purchase code",
+      "reasonMissingPaymentMethod": "The document does not say how the purchase was paid",      "purchaseCode": "Purchase code",
       "supplierIdentification": "Supplier identification",
       "modifiedDocumentNumber": "Modified document",
       "servicesAmount": "Services",

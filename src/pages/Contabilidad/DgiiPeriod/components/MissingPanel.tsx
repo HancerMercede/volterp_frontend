@@ -13,6 +13,8 @@ import styles from "./MissingPanel.module.css";
  * it, and the message of the backend is in English.
  */
 const EXCLUSION_REASONS: Record<DgiiExclusionReasonCode, string> = {
+  "missing-payment-method":
+    "contabilidad.dgiiPeriod.reasonMissingPaymentMethod",
   "missing-fiscal-document":
     "contabilidad.dgiiPeriod.reasonMissingFiscalDocument",
   "missing-supplier-identification":

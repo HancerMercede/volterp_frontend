@@ -681,6 +681,7 @@
       "reasonMissingSupplierIdentification": "El proveedor no tiene identificación",
       "reasonDocumentDoesNotRead": "El documento firmado no se puede leer",
       "reasonCommercialApprovalRejected": "La aprobación comercial del documento fue rechazada",
+      "reasonMissingPaymentMethod": "El documento no dice cómo se pagó la compra",
       "purchaseCode": "Código de la compra",
       "supplierIdentification": "Identificación del proveedor",
       "modifiedDocumentNumber": "Documento modificado",

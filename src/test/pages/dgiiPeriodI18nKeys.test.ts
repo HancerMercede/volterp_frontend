@@ -53,6 +53,7 @@ const resolveKey = (locale: Record<string, unknown>, key: string): boolean =>
  * words in the two locales.
  */
 const REASON_CODES: Record<string, string> = {
+  "missing-payment-method": "reasonMissingPaymentMethod",
   "missing-fiscal-document": "reasonMissingFiscalDocument",
   "missing-supplier-identification": "reasonMissingSupplierIdentification",
   "document-does-not-read": "reasonDocumentDoesNotRead",

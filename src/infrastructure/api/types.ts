@@ -190,6 +190,7 @@ export interface DgiiExcludedElectronicDocumentDto {
  * code, not a sentence: the screen of the accountant translates it.
  */
 export type DgiiExclusionReasonCode =
+  | "missing-payment-method"
   | "missing-fiscal-document"
   | "missing-supplier-identification"
   | "document-does-not-read"
