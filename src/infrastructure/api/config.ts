@@ -25,6 +25,7 @@ export const API_CONFIG = {
     COST_CENTERS: "/api/cost-centers",
     ACCOUNTING_REPORTS: "/api/accounting-reports",
     ACCOUNTING_PERIODS: "/api/accounting-periods",
+    DGII_REPORTS: "/api/dgii-reports",
     CLIENTS: "/api/clients",
     PROJECTS: "/api/projects",
     DASHBOARD: "/api/dashboard",

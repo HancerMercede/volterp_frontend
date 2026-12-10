@@ -4,11 +4,26 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
 import { Contabilidad } from "../../pages/Contabilidad/Contabilidad";
+import { usePermissionStore } from "../../stores/permissionStore";
 import { useTransaccionStore } from "../../stores/transaccionStore";
+
+// The screen of the period reads the reports of the DGII; in the test the
+// service is mocked so the screen does not reach the network.
+vi.mock("../../infrastructure/api/dgiiReportService", () => ({
+  dgiiReportService: {
+    getSales607Rows: vi.fn().mockResolvedValue({ rows: [], consumption: null }),
+    getFormatFile: vi.fn(),
+  },
+}));
 
 function LocationProbe() {
   const location = useLocation();
-  return <span data-testid="pathname">{location.pathname}</span>;
+  return (
+    <>
+      <span data-testid="pathname">{location.pathname}</span>
+      <span data-testid="search">{location.search}</span>
+    </>
+  );
 }
 
 function renderContabilidad() {
@@ -31,6 +46,11 @@ beforeEach(() => {
     addTransaccion: vi.fn(),
     updateTransaccion: vi.fn(),
     deleteTransaccion: vi.fn(),
+  });
+
+  usePermissionStore.setState({
+    permissions: new Set(["contabilidad.read"]),
+    status: "ready",
   });
 });
 
@@ -84,5 +104,19 @@ describe("Contabilidad", () => {
     );
 
     expect(screen.getByTestId("pathname")).toHaveTextContent("/contabilidad/cxp");
+  });
+
+  it("opens the screen of the period from the row of sub-navigation", async () => {
+    renderContabilidad();
+
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: new RegExp(`^${i18n.t("contabilidad.navDgiiPeriod")}$`, "i"),
+      }),
+    );
+
+    expect(screen.getByTestId("search")).toHaveTextContent(
+      "pantalla=periodo-dgii",
+    );
   });
 });

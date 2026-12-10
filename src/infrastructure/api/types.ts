@@ -52,3 +52,13 @@ export interface ApiError {
   error: string;
   details?: string;
 }
+
+/**
+ * The file of a format of the DGII: the content the taxpayer uploads to the
+ * Office Virtual and the name that office expects. It is a contract of the
+ * HTTP layer (a binary answer), not a DTO of an entity.
+ */
+export interface DgiiReportFile {
+  blob: Blob;
+  fileName: string;
+}

@@ -76,7 +76,15 @@ export const useProveedorStore = create<ProveedorStore>()(
         }
         set({ loading: true, error: null });
         try {
-          const dto = await supplierService.updateSupplier(id, data);
+          // El backend reemplaza al proveedor entero: un request que no
+          // trae el RNC deja al proveedor sin identificacion. La ficha lo
+          // conserva cuando el que actualiza no lo manda (dato maestro).
+          const actual = get().proveedores.find((p) => p.id === id);
+          const payload =
+            data.taxId === undefined
+              ? { ...data, taxId: actual?.taxId ?? null }
+              : data;
+          const dto = await supplierService.updateSupplier(id, payload);
           set({
             proveedores: get().proveedores.map((p) => (p.id === id ? dto : p)),
             loading: false,

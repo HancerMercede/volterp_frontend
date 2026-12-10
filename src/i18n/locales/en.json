@@ -456,7 +456,8 @@
     "searchProvider": "Search suppliers...",
     "deleteConfirm": "This action cannot be undone. The supplier will no longer appear in your records.",
     "contactPerson": "Contact person",
-    "supplier":"Supplier"
+    "supplier":"Supplier",
+    "supplierTaxId": "RNC or ID"
   },
   "contabilidad": {
     "title": "Accounting",
@@ -470,6 +471,7 @@
     "navIncomeStatement": "Income statement",
     "navPeriods": "Periods",
     "navAccountingData": "Accounting data",
+    "navDgiiPeriod": "DGII reports",
     "backToAccounting": "Back to Accounting",
     "newTransaction": "New Transaction",
     "editTransaction": "Edit Transaction",
@@ -617,6 +619,57 @@
       "purchaseKindInsurance": "Insurance expenses",
       "supplyGood": "Good",
       "supplyService": "Service"
+    },
+    "dgiiPeriod": {
+      "title": "DGII reports",
+      "subtitle": "What the month generated: the three files the taxpayer uploads to the Virtual Office.",
+      "year": "Year",
+      "month": "Month",
+      "months": {
+        "1": "January",
+        "2": "February",
+        "3": "March",
+        "4": "April",
+        "5": "May",
+        "6": "June",
+        "7": "July",
+        "8": "August",
+        "9": "September",
+        "10": "October",
+        "11": "November",
+        "12": "December"
+      },
+      "formats": {
+        "607": {
+          "title": "607 · Sales",
+          "description": "The detail of the paper sales of the month and the summary of the consumption invoices."
+        },
+        "608": {
+          "title": "608 · Annulled",
+          "description": "The annulled documents of the month and the reason of the annulment."
+        },
+        "606": {
+          "title": "606 · Purchases",
+          "description": "The purchases of goods and services of the month."
+        }
+      },
+      "downloadFile": "Download the {{format}} file",
+      "downloading": "Downloading...",
+      "rowsNotPublished": "The backend does not publish the rows of this format yet: only the file.",
+      "sales607Rows": "Rows of the 607",
+      "consumptionSummary": "Summary of the consumption invoices of the 607",
+      "consumptionCount": "Documents",
+      "consumptionTotal": "Invoiced amount",
+      "consumptionItbis": "Invoiced ITBIS",
+      "emptyRows": "There are no sales in the detail of the 607 of this period",
+      "buyerIdentification": "Buyer identification",
+      "identificationType": "Identification type",
+      "identificationTypeRnc": "RNC",
+      "identificationTypeCedula": "ID",
+      "identificationTypeOther": "Passport or another identification",
+      "documentNumber": "Document",
+      "invoicedAmount": "Invoiced amount",
+      "paymentForm": "Payment form"
     },
     "journalEntries": {
       "title": "Journal entries",

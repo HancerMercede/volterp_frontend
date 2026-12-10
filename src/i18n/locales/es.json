@@ -460,7 +460,8 @@
     "searchProvider": "Buscar proveedores...",
     "deleteConfirm": "Esta acción no se puede deshacer. El proveedor dejará de aparecer en tus registros.",
     "contactPerson": "Persona de contacto",
-    "supplier":"Proveedor"
+    "supplier":"Proveedor",
+    "supplierTaxId": "RNC o Cédula"
   },
   "contabilidad": {
     "title": "Contabilidad",
@@ -474,6 +475,7 @@
     "navIncomeStatement": "Estado de resultados",
     "navPeriods": "Períodos",
     "navAccountingData": "Datos contables",
+    "navDgiiPeriod": "Reportes DGII",
     "backToAccounting": "Volver a Contabilidad",
     "newTransaction": "Nueva Transacción",
     "editTransaction": "Editar Transacción",
@@ -620,6 +622,57 @@
       "purchaseKindInsurance": "Gastos de seguros",
       "supplyGood": "Bien",
       "supplyService": "Servicio"
+    },
+    "dgiiPeriod": {
+      "title": "Reportes de la DGII",
+      "subtitle": "Lo que el mes generó: los tres archivos que el contribuyente sube a la Oficina Virtual.",
+      "year": "Año",
+      "month": "Mes",
+      "months": {
+        "1": "Enero",
+        "2": "Febrero",
+        "3": "Marzo",
+        "4": "Abril",
+        "5": "Mayo",
+        "6": "Junio",
+        "7": "Julio",
+        "8": "Agosto",
+        "9": "Septiembre",
+        "10": "Octubre",
+        "11": "Noviembre",
+        "12": "Diciembre"
+      },
+      "formats": {
+        "607": {
+          "title": "607 · Ventas",
+          "description": "El detalle de las ventas en papel del mes y el resumen de las facturas de consumo."
+        },
+        "608": {
+          "title": "608 · Anulados",
+          "description": "Los comprobantes anulados del mes y la razón de la anulación."
+        },
+        "606": {
+          "title": "606 · Compras",
+          "description": "Las compras de bienes y servicios del mes."
+        }
+      },
+      "downloadFile": "Descargar el archivo del {{format}}",
+      "downloading": "Descargando...",
+      "rowsNotPublished": "El backend todavía no publica las filas de este formato: solo el archivo.",
+      "sales607Rows": "Filas del 607",
+      "consumptionSummary": "Resumen de las facturas de consumo del 607",
+      "consumptionCount": "Comprobantes",
+      "consumptionTotal": "Monto facturado",
+      "consumptionItbis": "ITBIS facturado",
+      "emptyRows": "No hay ventas en el detalle del 607 de este período",
+      "buyerIdentification": "Identificación del comprador",
+      "identificationType": "Tipo de identificación",
+      "identificationTypeRnc": "RNC",
+      "identificationTypeCedula": "Cédula",
+      "identificationTypeOther": "Pasaporte u otra identificación",
+      "documentNumber": "Documento",
+      "invoicedAmount": "Monto facturado",
+      "paymentForm": "Forma de pago"
     },
     "journalEntries": {
       "title": "Diario",

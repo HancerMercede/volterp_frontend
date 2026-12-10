@@ -56,6 +56,14 @@ export function Proveedores() {
         span: 6,
       },
       {
+        name: "taxId",
+        label: t("proveedores.supplierTaxId"),
+        type: "text",
+        placeholder: "101-500-018",
+        section: "formSections.identity",
+        span: 6,
+      },
+      {
         name: "email",
         label: t("common.email"),
         type: "email",
@@ -114,15 +122,35 @@ export function Proveedores() {
       address: "",
       category: "",
       contactPerson: "",
+      taxId: "",
       imageUrl: "",
     },
     onCreate: (data) =>
-      addProveedor({ ...data, isActive: true } as SupplierRequest),
-    onUpdate: (id, data) => updateProveedor(id, data as SupplierRequest),
+      addProveedor({
+        ...data,
+        taxId: data.taxId.trim() || null,
+        isActive: true,
+      } as SupplierRequest),
+    onUpdate: (id, data) =>
+      updateProveedor(id, {
+        ...data,
+        taxId: data.taxId.trim() || null,
+      } as SupplierRequest),
     onSuccess: () => {
       setShowForm(false);
       fetchProveedores(pageNumber, ITEMS_PER_PAGE);
     },
+    // El DTO trae el RNC vacio: el input controlado no puede tener null.
+    mapEntityToForm: (entity) => ({
+      name: (entity.name as string) ?? "",
+      email: (entity.email as string) ?? "",
+      phone: (entity.phone as string) ?? "",
+      address: (entity.address as string) ?? "",
+      category: (entity.category as string) ?? "",
+      contactPerson: (entity.contactPerson as string) ?? "",
+      taxId: (entity.taxId as string | null) ?? "",
+      imageUrl: (entity.imageUrl as string | null) ?? "",
+    }),
   });
 
   const filteredProveedores = useFilter({

@@ -145,6 +145,45 @@ describe('useProveedorStore', () => {
       expect(useProveedorStore.getState().proveedores[0].phone).toBe('809-999-9999');
     });
 
+    it('keeps the tax id when the update does not send it', async () => {
+      const conRnc = {
+        ...createMockProveedor('1', 'Proveedor A'),
+        taxId: '1-01-23456-3',
+      };
+      useProveedorStore.setState({ proveedores: [conRnc] });
+      mockSupplierService.updateSupplier.mockResolvedValue(conRnc);
+
+      await useProveedorStore.getState().updateProveedor('1', { name: 'Proveedor A' });
+
+      // El backend reemplaza al proveedor entero: un request que no trae el
+      // RNC lo deja sin identificacion. La ficha lo conserva.
+      expect(mockSupplierService.updateSupplier).toHaveBeenCalledWith(
+        '1',
+        expect.objectContaining({ taxId: '1-01-23456-3' }),
+      );
+    });
+
+    it('erases the tax id when the update sends it empty', async () => {
+      const conRnc = {
+        ...createMockProveedor('1', 'Proveedor A'),
+        taxId: '1-01-23456-3',
+      };
+      useProveedorStore.setState({ proveedores: [conRnc] });
+      mockSupplierService.updateSupplier.mockResolvedValue({
+        ...conRnc,
+        taxId: null,
+      });
+
+      await useProveedorStore
+        .getState()
+        .updateProveedor('1', { name: 'Proveedor A', taxId: null });
+
+      expect(mockSupplierService.updateSupplier).toHaveBeenCalledWith(
+        '1',
+        expect.objectContaining({ taxId: null }),
+      );
+    });
+
     it('does not modify other proveedores', async () => {
       useProveedorStore.setState({
         proveedores: [

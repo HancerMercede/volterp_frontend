@@ -718,6 +718,84 @@ export interface ReopenAccountingPeriodRequest {
 }
 
 /**
+ * The formats of the DGII the taxpayer files every month: the 607 (the
+ * sales), the 608 (the annulled documents) and the 606 (the purchases).
+ * They live in the accounting module: the business screens do not show them.
+ */
+export type DgiiFormat = "607" | "608" | "606";
+
+/**
+ * One line of the format 607: the twenty-three fields of the instructivo,
+ * in the order the instructivo gives them. The fields the domain does not
+ * carry yet come empty.
+ */
+export interface Sales607RowDto {
+  /** 1. The RNC, the cedula or the passport of the buyer. */
+  buyerIdentification: string | null;
+  /** 2. The type of that identification: 1 an RNC, 2 a cedula, 3 a passport. */
+  identificationType: string;
+  /** 3. The fiscal document number (the NCF). */
+  documentNumber: string;
+  /** 4. The fiscal document number a debit or credit note modifies. */
+  modifiedDocumentNumber: string | null;
+  /** 5. The type of income. */
+  incomeType: string | null;
+  /** 6. The date of the document. */
+  documentDate: string;
+  /** 7. The date of the withholding. */
+  retentionDate: string | null;
+  /** 8. The amount invoiced, without taxes. */
+  invoicedAmount: number;
+  /** 9. The ITBIS invoiced. */
+  itbisInvoiced: number;
+  /** 10. The ITBIS withheld by third parties. */
+  itbisWithheld: number | null;
+  /** 11. The ITBIS perceived. */
+  itbisPerceived: number | null;
+  /** 12. The income tax withheld by third parties. */
+  incomeTaxWithheld: number | null;
+  /** 13. The ISR perceived. */
+  isrPerceived: number | null;
+  /** 14. The selective consumption tax. */
+  selectiveConsumptionTax: number | null;
+  /** 15. The other taxes and fees. */
+  otherTaxes: number | null;
+  /** 16. The legal tip. */
+  legalTipAmount: number | null;
+  /** 17. Cash. */
+  cashAmount: number | null;
+  /** 18. Cheque, transfer or deposit. */
+  chequeTransferDepositAmount: number | null;
+  /** 19. Debit or credit card. */
+  debitCreditCardAmount: number | null;
+  /** 20. The sale on credit. */
+  creditSaleAmount: number | null;
+  /** 21. Gift vouchers. */
+  giftVoucherAmount: number | null;
+  /** 22. Barter. */
+  barterAmount: number | null;
+  /** 23. The other forms of sale. */
+  otherSaleFormsAmount: number | null;
+}
+
+/**
+ * The consumption that does not go in the detail of the 607: the summary of
+ * the invoices of consumption below the threshold, which the taxpayer files
+ * in the module of the Office Virtual.
+ */
+export interface Sales607ConsumptionSummaryDto {
+  count: number;
+  totalAmount: number;
+  itbisInvoiced: number;
+}
+
+/** A month of the format 607: the rows of the detail and the summary. */
+export interface Sales607MonthDto {
+  rows: Sales607RowDto[];
+  consumption: Sales607ConsumptionSummaryDto;
+}
+
+/**
  * Why the taxpayer cannot bill right now. The code is what the front
  * translates: the message of the backend is in English and the screen of
  * the cashier is not.
