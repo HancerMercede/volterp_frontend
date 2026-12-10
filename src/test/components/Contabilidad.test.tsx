@@ -12,6 +12,15 @@ import { useTransaccionStore } from "../../stores/transaccionStore";
 vi.mock("../../infrastructure/api/dgiiReportService", () => ({
   dgiiReportService: {
     getSales607Rows: vi.fn().mockResolvedValue({ rows: [], consumption: null }),
+    getSales608Rows: vi.fn().mockResolvedValue([]),
+    getSales606Rows: vi.fn().mockResolvedValue([]),
+    getPeriodSummary: vi.fn().mockResolvedValue({
+      taxpayerRnc: "",
+      year: 2026,
+      month: 11,
+      formats: [],
+      missing: { purchases: [], electronicDocuments: [] },
+    }),
     getFormatFile: vi.fn(),
   },
 }));

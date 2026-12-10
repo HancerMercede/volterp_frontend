@@ -1,6 +1,13 @@
 import { create } from "zustand";
 import { dgiiReportService } from "../infrastructure/api/dgiiReportService";
-import type { DgiiReportFile } from "../infrastructure/api/types";
+import type {
+  DgiiExcludedElectronicDocumentDto,
+  DgiiExcludedPurchaseDto,
+  DgiiPeriodSummaryDto,
+  DgiiReportFile,
+  Sales606RowDto,
+  Sales608RowDto,
+} from "../infrastructure/api/types";
 import type {
   DgiiFormat,
   Sales607ConsumptionSummaryDto,
@@ -17,6 +24,16 @@ interface DgiiReportStore {
   rows: Sales607RowDto[];
   /** The summary of the consumption that does not go in the detail. */
   consumption: Sales607ConsumptionSummaryDto | null;
+  /** The rows of the 608 of the period: the documents the taxpayer annulled. */
+  rows608: Sales608RowDto[];
+  /** The rows of the 606 of the period: the purchases of the period. */
+  rows606: Sales606RowDto[];
+  /** The summary of the period: the taxpayer, the files and what is missing. */
+  summary: DgiiPeriodSummaryDto | null;
+  /** The purchases of the period that stayed out of the file of the 606. */
+  missingPurchases: DgiiExcludedPurchaseDto[];
+  /** The electronic documents that stayed out of the file of the 606. */
+  missingElectronicDocuments: DgiiExcludedElectronicDocumentDto[];
   loading: boolean;
   error: string | null;
   /** The format whose file is being downloaded, if any. */
@@ -30,31 +47,78 @@ interface DgiiReportStore {
 
 /**
  * The store of the screen of the period. It owns the period the accountant
- * chose and the rows of the 607: the files are asked one by one, when the
- * accountant asks for the download.
+ * chose, the rows of the three formats and what is missing to file the
+ * period: the files are asked one by one, when the accountant asks for the
+ * download.
  */
 export const useDgiiReportStore = create<DgiiReportStore>((set, get) => ({
   year: NOW.getFullYear(),
   month: NOW.getMonth() + 1,
   rows: [],
   consumption: null,
+  rows608: [],
+  rows606: [],
+  summary: null,
+  missingPurchases: [],
+  missingElectronicDocuments: [],
   loading: false,
   error: null,
   downloading: null,
   fileError: null,
 
   setPeriod: (year, month) =>
-    set({ year, month, rows: [], consumption: null, error: null }),
+    set({
+      year,
+      month,
+      rows: [],
+      consumption: null,
+      rows608: [],
+      rows606: [],
+      summary: null,
+      missingPurchases: [],
+      missingElectronicDocuments: [],
+      error: null,
+    }),
 
   fetchMonth: async () => {
     const { year, month } = get();
     set({ loading: true, error: null });
     try {
-      const result = await dgiiReportService.getSales607Rows(year, month);
+      // The four answers of the period are asked together, but each one comes
+      // on its own: a format that does not answer does not hide the others.
+      // The rows of the 607 answered alone before this screen knew about the
+      // other two formats, and that has to keep working.
+      const [month607, rows608, rows606, summary] = await Promise.allSettled([
+        dgiiReportService.getSales607Rows(year, month),
+        dgiiReportService.getSales608Rows(year, month),
+        dgiiReportService.getSales606Rows(year, month),
+        dgiiReportService.getPeriodSummary(year, month),
+      ]);
+
+      const rejected = [month607, rows608, rows606, summary].find(
+        (answer) => answer.status === "rejected",
+      );
+
       set({
-        rows: result.rows,
-        consumption: result.consumption,
+        rows: month607.status === "fulfilled" ? month607.value.rows : [],
+        consumption:
+          month607.status === "fulfilled" ? month607.value.consumption : null,
+        rows608: rows608.status === "fulfilled" ? rows608.value : [],
+        rows606: rows606.status === "fulfilled" ? rows606.value : [],
+        summary: summary.status === "fulfilled" ? summary.value : null,
+        missingPurchases:
+          summary.status === "fulfilled" ? summary.value.missing.purchases : [],
+        missingElectronicDocuments:
+          summary.status === "fulfilled"
+            ? summary.value.missing.electronicDocuments
+            : [],
         loading: false,
+        error:
+          rejected && rejected.status === "rejected"
+            ? rejected.reason instanceof Error
+              ? rejected.reason.message
+              : "Failed to fetch the reports of the period"
+            : null,
       });
     } catch (error) {
       set({
@@ -62,7 +126,7 @@ export const useDgiiReportStore = create<DgiiReportStore>((set, get) => ({
         error:
           error instanceof Error
             ? error.message
-            : "Failed to fetch the rows of the 607",
+            : "Failed to fetch the reports of the period",
       });
     }
   },

@@ -1,6 +1,11 @@
 import { API_CONFIG } from "./config";
 import { fetchWithAuth, fetchWithAuthJson } from "./fetchWithAuth";
-import type { DgiiReportFile } from "./types";
+import type {
+  DgiiPeriodSummaryDto,
+  DgiiReportFile,
+  Sales606RowDto,
+  Sales608RowDto,
+} from "./types";
 import type { DgiiFormat, Sales607MonthDto } from "../../domain/types";
 
 /**
@@ -54,6 +59,51 @@ export const dgiiReportService = {
     const params = periodParams(year, month);
     return fetchWithAuthJson(
       `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.DGII_REPORTS}/sales-607?${params}`,
+    );
+  },
+
+  /**
+   * The rows of the 608: the documents the taxpayer annulled in the period,
+   * with the casilla of the instructivo that says why.
+   */
+  async getSales608Rows(
+    year: number,
+    month: number,
+  ): Promise<Sales608RowDto[]> {
+    const params = periodParams(year, month);
+    return fetchWithAuthJson(
+      `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.DGII_REPORTS}/sales-608?${params}`,
+    );
+  },
+
+  /**
+   * The rows of the 606: the purchases of the period and the electronic
+   * invoices the taxpayer received, one line per fiscal document.
+   */
+  async getSales606Rows(
+    year: number,
+    month: number,
+  ): Promise<Sales606RowDto[]> {
+    const params = periodParams(year, month);
+    return fetchWithAuthJson(
+      `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.DGII_REPORTS}/sales-606?${params}`,
+    );
+  },
+
+  /**
+   * The summary of the period: the taxpayer that files, the three formats
+   * with the count of records their file carries and the name of that file,
+   * and what stayed out of the file: the purchases and the electronic
+   * documents that the Office Virtual would reject, with the reason of each
+   * one.
+   */
+  async getPeriodSummary(
+    year: number,
+    month: number,
+  ): Promise<DgiiPeriodSummaryDto> {
+    const params = periodParams(year, month);
+    return fetchWithAuthJson(
+      `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.DGII_REPORTS}/summary?${params}`,
     );
   },
 
