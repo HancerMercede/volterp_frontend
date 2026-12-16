@@ -37,13 +37,9 @@ export function Clientes() {
     initialPageSize: ITEMS_PER_PAGE,
   });
 
-  const fetchData = useCallback(() => {
+  useEffect(() => {
     fetchClientes(pageNumber, ITEMS_PER_PAGE);
   }, [pageNumber, fetchClientes]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
 
   const [showForm, setShowForm] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -122,7 +118,10 @@ export function Clientes() {
       isActive: true,
     },
     onCreate: (data) =>
-      addCliente({ ...data, taxId: data.taxId.trim() || null } as ClientRequest),
+      addCliente({
+        ...data,
+        taxId: data.taxId.trim() || null,
+      } as ClientRequest),
     onUpdate: (id, data) =>
       updateCliente(id, {
         ...data,
